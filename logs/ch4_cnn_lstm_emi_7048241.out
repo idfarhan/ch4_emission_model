@@ -1,0 +1,75 @@
+[slurm] host=slurm-compute-h21a8-u14-svn1  cpus=56  target=emissions
+[device] cpu
+[anomaly] ch4_anom_domain  patch=9  T=3  subsample=1.0
+[target]  emissions  (tonnes/cell/year)  EPS=1e-12
+[train windows] end_years=[2021, 2022, 2023]  skip_zero=True  min_target=1.0
+  end_year=2021 years=[2019, 2020, 2021] samples=180443
+  end_year=2022 years=[2020, 2021, 2022] samples=180700
+  end_year=2023 years=[2021, 2022, 2023] samples=180757
+[data] X (541900, 3, 7, 9, 9)  y (541900,)
+[split] train (433520, 3, 7, 9, 9)  test (108380, 3, 7, 9, 9)  (per-year test counts: {2021: 36089, 2022: 36140, 2023: 36151})
+[tune-split] inner train (368492, 3, 7, 9, 9)  inner val (65028, 3, 7, 9, 9)
+
+[tune] coordinate grid search
+  learning_rate=1e-05  val_loss=0.1823  val_r2=0.671
+  learning_rate=5e-05  val_loss=0.1362  val_r2=0.753
+  learning_rate=0.0001  val_loss=0.1205  val_r2=0.782
+  learning_rate=0.0005  val_loss=0.0880  val_r2=0.841
+  learning_rate=0.001  val_loss=0.0800  val_r2=0.851
+  learning_rate=0.005  val_loss=0.0712  val_r2=0.845
+  learning_rate=0.01  val_loss=0.0680  val_r2=0.877
+  → best learning_rate = 0.01
+  hidden_size=128  val_loss=0.0712  val_r2=0.851
+  hidden_size=256  val_loss=0.0759  val_r2=0.852
+  hidden_size=512  val_loss=0.0757  val_r2=0.864
+  → best hidden_size = 512
+  num_layers=1  val_loss=0.0788  val_r2=0.854
+  num_layers=2  val_loss=0.0801  val_r2=0.856
+  num_layers=3  val_loss=0.0879  val_r2=0.838
+  → best num_layers = 2
+  dropout=0.1  val_loss=0.0819  val_r2=0.852
+  dropout=0.2  val_loss=0.0806  val_r2=0.855
+  dropout=0.3  val_loss=0.0766  val_r2=0.862
+  dropout=0.4  val_loss=0.0821  val_r2=0.849
+  dropout=0.5  val_loss=0.0826  val_r2=0.851
+  → best dropout = 0.3
+  weight_decay=1e-06  val_loss=0.0807  val_r2=0.854
+  weight_decay=1e-05  val_loss=0.0944  val_r2=0.821
+  weight_decay=0.0001  val_loss=0.0855  val_r2=0.846
+  weight_decay=0.001  val_loss=0.1183  val_r2=0.787
+  → best weight_decay = 1e-06
+
+[best params] {'learning_rate': 0.01, 'weight_decay': 1e-06, 'hidden_size': 512, 'num_layers': 2, 'dropout': 0.3, 'batch_size': 1024, 'cnn_channels': [32, 64, 128]}
+[written] best params  -> /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/cnn_lstm/emissions/best_params_cnn_lstm.json
+
+[final] training final CNN-LSTM with best params on 80% train portion
+    ep   1  train_loss=0.3807  val_loss=0.1944  val_R2=0.649
+    ep   5  train_loss=0.1753  val_loss=0.1631  val_R2=0.706
+    ep  10  train_loss=0.1501  val_loss=0.1379  val_R2=0.751
+    ep  15  train_loss=0.1260  val_loss=0.1224  val_R2=0.779
+    ep  20  train_loss=0.1127  val_loss=0.1033  val_R2=0.814
+    ep  25  train_loss=0.1035  val_loss=0.0943  val_R2=0.830
+    ep  30  train_loss=0.0963  val_loss=0.1005  val_R2=0.819
+    ep  35  train_loss=0.0880  val_loss=0.0890  val_R2=0.839
+    ep  40  train_loss=0.0818  val_loss=0.0810  val_R2=0.854
+    ep  45  train_loss=0.0770  val_loss=0.0809  val_R2=0.854
+    ep  50  train_loss=0.0726  val_loss=0.0789  val_R2=0.858
+    ep  55  train_loss=0.0675  val_loss=0.0729  val_R2=0.869
+    ep  60  train_loss=0.0615  val_loss=0.0636  val_R2=0.885
+    ep  65  train_loss=0.0564  val_loss=0.0634  val_R2=0.886
+    ep  70  train_loss=0.0521  val_loss=0.0648  val_R2=0.883
+    ep  75  train_loss=0.0484  val_loss=0.0628  val_R2=0.887
+    ep  80  train_loss=0.0452  val_loss=0.0545  val_R2=0.902
+    ep  85  train_loss=0.0427  val_loss=0.0576  val_R2=0.896
+    ep  90  train_loss=0.0407  val_loss=0.0476  val_R2=0.914
+    ep  95  train_loss=0.0388  val_loss=0.0529  val_R2=0.905
+    ep 100  train_loss=0.0382  val_loss=0.0486  val_R2=0.912
+[final] inner-val_loss=0.0476  inner-val_R2=0.912
+[written] epoch history -> /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/cnn_lstm/emissions/training_epochs_cnn_lstm.csv
+[infer] building 2024 patches...
+    X24 (255708, 3, 7, 9, 9) (years=[2022, 2023, 2024])
+[infer] computing MC Dropout uncertainty...
+
+[holdout 2019-2023] {'rmse_log10': 0.21571894029876656, 'mae_log10': 0.1324940323829651, 'r2_log10': 0.9159722328186035, 'rmse': 1177.9712432822798, 'mae': 89.4875259399414, 'mean_bias': -36.394351959228516, 'pearson_r': 0.7625997749502906, 'n_pixels': 108380, 'split': 'holdout_2019_2023', 'model': 'cnn_lstm', 'anomaly': 'ch4_anom_domain', 'target': 'emissions', 'units': 'tonnes/cell/year'}
+[unseen 2024]        {'rmse_log10': 0.25318018464778186, 'mae_log10': 0.16491034626960754, 'r2_log10': 0.8852632641792297, 'rmse': 1138.764132733377, 'mae': 91.79817962646484, 'mean_bias': -42.41421890258789, 'pearson_r': 0.8467722341376007, 'n_pixels': 180825, 'target': 'emissions', 'units': 'tonnes/cell/year', 'model': 'cnn_lstm', 'anomaly': 'ch4_anom_domain', 'split': 'unseen_year_2024'}
+[written] /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/predictions_2024_cnn_lstm_emissions.nc

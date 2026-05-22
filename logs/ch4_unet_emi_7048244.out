@@ -1,0 +1,85 @@
+[slurm] host=slurm-compute-h21c5-u30-svn1  cpus=56  target=emissions
+[device] cpu
+[anomaly] ch4_anom_domain  tile=128  tiles/epoch=400
+[target]  emissions  (tonnes/cell/year)  EPS=1e-12
+[load] building per-year arrays for [2019, 2020, 2021, 2022, 2023]
+  2019: X (7, 800, 750)  valid_frac=0.300
+  2020: X (7, 800, 750)  valid_frac=0.300
+  2021: X (7, 800, 750)  valid_frac=0.301
+  2022: X (7, 800, 750)  valid_frac=0.301
+  2023: X (7, 800, 750)  valid_frac=0.301
+[data] 5 year-grids; training via random tile crops.
+
+[tune] learning_rate :: [0.0001, 0.0005, 0.001, 0.005, 0.01]
+  learning_rate=0.0001  val_loss=0.0792  val_r2=0.670
+  learning_rate=0.0005  val_loss=0.0682  val_r2=0.726
+  learning_rate=0.001  val_loss=0.0688  val_r2=0.724
+  learning_rate=0.005  val_loss=0.0737  val_r2=0.706
+  learning_rate=0.01  val_loss=0.0835  val_r2=0.667
+  → best learning_rate = 0.0005  (val_r2=0.726)
+
+[tune] base_channels :: [16, 32, 48, 64]
+  base_channels=16  val_loss=0.0822  val_r2=0.660
+  base_channels=32  val_loss=0.0714  val_r2=0.713
+  base_channels=48  val_loss=0.0646  val_r2=0.742
+  base_channels=64  val_loss=0.0640  val_r2=0.743
+  → best base_channels = 64  (val_r2=0.743)
+
+[tune] dropout :: [0.0, 0.1, 0.2, 0.3, 0.4]
+  dropout=0.0  val_loss=0.0665  val_r2=0.734
+  dropout=0.1  val_loss=0.0712  val_r2=0.715
+  dropout=0.2  val_loss=0.0649  val_r2=0.740
+  dropout=0.3  val_loss=0.0654  val_r2=0.738
+  dropout=0.4  val_loss=0.0665  val_r2=0.734
+  → best dropout = 0.2  (val_r2=0.740)
+
+[tune] weight_decay :: [1e-06, 1e-05, 0.0001, 0.001]
+  weight_decay=1e-06  val_loss=0.0639  val_r2=0.744
+  weight_decay=1e-05  val_loss=0.0681  val_r2=0.728
+  weight_decay=0.0001  val_loss=0.0648  val_r2=0.740
+  weight_decay=0.001  val_loss=0.0700  val_r2=0.720
+  → best weight_decay = 1e-06  (val_r2=0.744)
+
+[best params] {'learning_rate': 0.0005, 'base_channels': 64, 'dropout': 0.2, 'weight_decay': 1e-06}
+
+[final] training final U-Net with best params
+    ep   1  train_loss=0.3855  val_loss=0.3628  val_R2=-0.590
+    ep   5  train_loss=0.1048  val_loss=0.1044  val_R2=0.559
+    ep  10  train_loss=0.0989  val_loss=0.0910  val_R2=0.635
+    ep  15  train_loss=0.0863  val_loss=0.0848  val_R2=0.656
+    ep  20  train_loss=0.0862  val_loss=0.0766  val_R2=0.695
+    ep  25  train_loss=0.0757  val_loss=0.0698  val_R2=0.721
+    ep  30  train_loss=0.0783  val_loss=0.0704  val_R2=0.716
+    ep  35  train_loss=0.0718  val_loss=0.0669  val_R2=0.733
+    ep  40  train_loss=0.0659  val_loss=0.0634  val_R2=0.746
+    ep  45  train_loss=0.0678  val_loss=0.0658  val_R2=0.733
+    ep  50  train_loss=0.0642  val_loss=0.0606  val_R2=0.758
+    ep  55  train_loss=0.0604  val_loss=0.0579  val_R2=0.768
+    ep  60  train_loss=0.0610  val_loss=0.0570  val_R2=0.771
+    ep  65  train_loss=0.0564  val_loss=0.0545  val_R2=0.780
+    ep  70  train_loss=0.0593  val_loss=0.0536  val_R2=0.784
+    ep  75  train_loss=0.0532  val_loss=0.0513  val_R2=0.793
+    ep  80  train_loss=0.0546  val_loss=0.0500  val_R2=0.799
+    ep  85  train_loss=0.0518  val_loss=0.0497  val_R2=0.800
+    ep  90  train_loss=0.0482  val_loss=0.0462  val_R2=0.814
+    ep  95  train_loss=0.0486  val_loss=0.0461  val_R2=0.814
+    ep 100  train_loss=0.0456  val_loss=0.0447  val_R2=0.820
+    ep 105  train_loss=0.0458  val_loss=0.0435  val_R2=0.824
+    ep 110  train_loss=0.0452  val_loss=0.0426  val_R2=0.828
+    ep 115  train_loss=0.0446  val_loss=0.0422  val_R2=0.829
+    ep 120  train_loss=0.0424  val_loss=0.0410  val_R2=0.834
+    ep 125  train_loss=0.0426  val_loss=0.0413  val_R2=0.833
+    ep 130  train_loss=0.0421  val_loss=0.0405  val_R2=0.836
+    ep 135  train_loss=0.0412  val_loss=0.0400  val_R2=0.838
+    ep 140  train_loss=0.0417  val_loss=0.0401  val_R2=0.838
+    ep 145  train_loss=0.0425  val_loss=0.0399  val_R2=0.838
+    ep 150  train_loss=0.0405  val_loss=0.0398  val_R2=0.839
+[final] val_loss=0.0398  val_R2=0.839
+[written] epoch history -> /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/unet/emissions/training_epochs_unet.csv
+[csv] predicting full grids for TRAIN_YEARS to build train/test CSVs
+[infer] predicting 2024 full grid...
+[infer] computing MC Dropout uncertainty...
+
+[holdout train years] {'rmse_log10': 0.3141100890130571, 'mae_log10': 0.20169366896152496, 'r2_log10': 0.8214735388755798, 'rmse': 1705.532761338814, 'mae': 123.07111358642578, 'mean_bias': -72.52690124511719, 'pearson_r': 0.46883931932247014, 'n_pixels': 180405, 'split': 'holdout_train_years', 'model': 'unet', 'anomaly': 'ch4_anom_domain', 'target': 'emissions', 'units': 'tonnes/cell/year'}
+[unseen 2024]         {'rmse_log10': 0.3229630985512989, 'mae_log10': 0.21166567504405975, 'r2_log10': 0.8132980465888977, 'rmse': 1820.505424325893, 'mae': 132.75025939941406, 'mean_bias': -77.78089141845703, 'pearson_r': 0.4471796405855315, 'n_pixels': 180825, 'target': 'emissions', 'units': 'tonnes/cell/year', 'model': 'unet', 'anomaly': 'ch4_anom_domain', 'split': 'unseen_year_2024'}
+[written] /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/predictions_2024_unet_emissions.nc

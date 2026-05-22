@@ -1,0 +1,80 @@
+[slurm] host=slurm-compute-h21a5-u6-svn3  cpus=56  target=emissions
+[device] cpu
+[anomaly] ch4_anom_domain  patch=9  subsample=1.0
+[target]  emissions  (tonnes/cell/year)  EPS=1e-12
+[train years] [2019, 2020, 2021, 2022, 2023]  skip_zero=True  min_target=1.0
+  year=2019  samples=179965
+  year=2020  samples=180151
+  year=2021  samples=180443
+  year=2022  samples=180700
+  year=2023  samples=180757
+[data] X (902016, 7, 9, 9)  y (902016,)
+[split] train (721613, 7, 9, 9)  test (180403, 7, 9, 9)  (per-year test counts: {2019: 35993, 2020: 36030, 2021: 36089, 2022: 36140, 2023: 36151})
+[tune-split] inner train (613371, 7, 9, 9)  inner val (108242, 7, 9, 9)
+
+--- tuning learning_rate :: grid=[0.001, 0.003, 0.005, 0.007, 0.01] ---
+    trying learning_rate=0.001  (others={'learning_rate': 0.001, 'mlp_hidden': 256, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying learning_rate=0.003  (others={'learning_rate': 0.003, 'mlp_hidden': 256, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying learning_rate=0.005  (others={'learning_rate': 0.005, 'mlp_hidden': 256, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying learning_rate=0.007  (others={'learning_rate': 0.007, 'mlp_hidden': 256, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying learning_rate=0.01  (others={'learning_rate': 0.01, 'mlp_hidden': 256, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    -> best learning_rate = 0.003  (val_loss=0.0523, R2=0.906)
+
+--- tuning mlp_hidden :: grid=[128, 256, 512, 1024] ---
+    trying mlp_hidden=128  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 128, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying mlp_hidden=256  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 256, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying mlp_hidden=512  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 512, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying mlp_hidden=1024  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    -> best mlp_hidden = 1024  (val_loss=0.0495, R2=0.894)
+
+--- tuning dropout :: grid=[0.3, 0.4, 0.5, 0.6] ---
+    trying dropout=0.3  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': 0.3, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying dropout=0.4  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': 0.4, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying dropout=0.5  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': 0.5, 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying dropout=0.6  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': 0.6, 'mlp_depth': 1, 'weight_decay': 0.0})
+    -> best dropout = 0.4  (val_loss=0.0522, R2=0.906)
+
+--- tuning mlp_depth :: grid=[1, 2] ---
+    trying mlp_depth=1  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': np.float64(0.4), 'mlp_depth': 1, 'weight_decay': 0.0})
+    trying mlp_depth=2  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': np.float64(0.4), 'mlp_depth': 2, 'weight_decay': 0.0})
+    -> best mlp_depth = 2  (val_loss=0.0524, R2=0.905)
+
+--- tuning weight_decay :: grid=[0.0, 1e-05, 0.0001] ---
+    trying weight_decay=0.0  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': np.float64(0.4), 'mlp_depth': 2, 'weight_decay': 0.0})
+    trying weight_decay=1e-05  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': np.float64(0.4), 'mlp_depth': 2, 'weight_decay': 1e-05})
+    trying weight_decay=0.0001  (others={'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': np.float64(0.4), 'mlp_depth': 2, 'weight_decay': 0.0001})
+    -> best weight_decay = 0.0  (val_loss=0.0522, R2=0.905)
+
+[best params] {'learning_rate': np.float64(0.003), 'mlp_hidden': 1024, 'dropout': np.float64(0.4), 'mlp_depth': 2, 'weight_decay': np.float64(0.0)}
+
+[final] training final CNN with best params on 80% train portion
+    ep   1  train_loss=0.2634  val_loss=0.1816  val_R2=0.672
+    ep   5  train_loss=0.1318  val_loss=0.1181  val_R2=0.787
+    ep  10  train_loss=0.1001  val_loss=0.1025  val_R2=0.815
+    ep  15  train_loss=0.0814  val_loss=0.0785  val_R2=0.858
+    ep  20  train_loss=0.0678  val_loss=0.0709  val_R2=0.872
+    ep  25  train_loss=0.0573  val_loss=0.0609  val_R2=0.890
+    ep  30  train_loss=0.0494  val_loss=0.0543  val_R2=0.902
+    ep  35  train_loss=0.0435  val_loss=0.0603  val_R2=0.891
+    ep  40  train_loss=0.0389  val_loss=0.0502  val_R2=0.909
+    ep  45  train_loss=0.0351  val_loss=0.0424  val_R2=0.923
+    ep  50  train_loss=0.0318  val_loss=0.0402  val_R2=0.927
+    ep  55  train_loss=0.0291  val_loss=0.0388  val_R2=0.930
+    ep  60  train_loss=0.0262  val_loss=0.0432  val_R2=0.922
+    ep  65  train_loss=0.0244  val_loss=0.0336  val_R2=0.939
+    ep  70  train_loss=0.0225  val_loss=0.0386  val_R2=0.930
+    ep  75  train_loss=0.0207  val_loss=0.0469  val_R2=0.915
+    ep  80  train_loss=0.0192  val_loss=0.0355  val_R2=0.936
+    ep  85  train_loss=0.0182  val_loss=0.0345  val_R2=0.938
+    ep  90  train_loss=0.0172  val_loss=0.0370  val_R2=0.933
+    ep  95  train_loss=0.0168  val_loss=0.0309  val_R2=0.944
+    ep 100  train_loss=0.0165  val_loss=0.0411  val_R2=0.926
+[final] inner-val_loss=0.0290  inner-val_R2=0.926
+[written] epoch history -> /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/cnn/emissions/training_epochs_cnn.csv
+[infer] building 2024 patches...
+    X24 (255708, 7, 9, 9)
+[infer] computing MC Dropout uncertainty...
+
+[holdout train years] {'rmse_log10': 0.17154653547875157, 'mae_log10': 0.10448241978883743, 'r2_log10': 0.9467526078224182, 'rmse': 865.9172160200997, 'mae': 63.75100326538086, 'mean_bias': -25.156776428222656, 'pearson_r': 0.9019513746910026, 'n_pixels': 180403, 'split': 'holdout_train_years', 'model': 'cnn', 'anomaly': 'ch4_anom_domain', 'target': 'emissions', 'units': 'tonnes/cell/year'}
+[unseen 2024]         {'rmse_log10': 0.198682943374064, 'mae_log10': 0.1257389336824417, 'r2_log10': 0.9293415546417236, 'rmse': 937.5233330429702, 'mae': 71.0565185546875, 'mean_bias': -30.472858428955078, 'pearson_r': 0.8818509827586823, 'n_pixels': 180825, 'target': 'emissions', 'units': 'tonnes/cell/year', 'model': 'cnn', 'anomaly': 'ch4_anom_domain', 'split': 'unseen_year_2024'}
+[written] /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/predictions_2024_cnn_emissions.nc

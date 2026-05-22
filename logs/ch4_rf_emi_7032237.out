@@ -1,0 +1,34 @@
+[slurm] host=slurm-compute-h21b5-u30-svn1  cpus=56  target=emissions
+[device] CPU; GS n_jobs=4, CV=2
+[anomaly] using ch4_anom_domain
+[target]  emissions  (tonnes/cell/year)  EPS=1e-12
+    full set: X (879881, 7)  y (879881,)
+    train (703905, 7)  test (175976, 7)
+
+--- tuning n_estimators :: grid=[100, 200, 300, 500, 700, 1000] ---
+Fitting 2 folds for each of 6 candidates, totalling 12 fits
+    best n_estimators = 1000  (R2=0.8202)
+
+--- tuning max_depth :: grid=[None, 10, 15, 20, 25, 30, 40] ---
+Fitting 2 folds for each of 7 candidates, totalling 14 fits
+    best max_depth = None  (R2=0.8288)
+
+--- tuning min_samples_leaf :: grid=[1, 2, 3, 5, 8, 12, 20] ---
+Fitting 2 folds for each of 7 candidates, totalling 14 fits
+    best min_samples_leaf = 1  (R2=0.8461)
+
+--- tuning min_samples_split :: grid=[2, 4, 6, 10, 20] ---
+Fitting 2 folds for each of 5 candidates, totalling 10 fits
+    best min_samples_split = 2  (R2=0.8461)
+
+--- tuning max_features :: grid=['sqrt', 'log2', 0.5, 0.75, 1.0] ---
+Fitting 2 folds for each of 5 candidates, totalling 10 fits
+    best max_features = 0.75  (R2=0.8540)
+
+[best params] {'n_estimators': 1000, 'max_depth': None, 'min_samples_leaf': 1, 'min_samples_split': 2, 'max_features': 0.75, 'random_state': 0, 'n_jobs': 1}
+
+[final] fitting RF on the training subset with best params
+
+[holdout 2019-2023] {'rmse_log10': 0.255832670725566, 'mae_log10': 0.16059832274913788, 'r2_log10': 0.8791660070419312, 'rmse': 1469.583359323315, 'mae': 104.35575103759766, 'mean_bias': -70.33463287353516, 'pearson_r': 0.6791641939935669, 'n_pixels': 175976, 'split': 'holdout_2019_2023', 'model': 'random_forest', 'anomaly': 'ch4_anom_domain', 'target': 'emissions', 'units': 'tonnes/cell/year'}
+[unseen 2024]        {'rmse_log10': 0.3031244779365999, 'mae_log10': 0.20289641618728638, 'r2_log10': 0.8315165042877197, 'rmse': 1619.8314727156032, 'mae': 117.20231628417969, 'mean_bias': -80.96809387207031, 'pearson_r': 0.6367666845013431, 'n_pixels': 177314, 'target': 'emissions', 'units': 'tonnes/cell/year', 'model': 'random_forest', 'anomaly': 'ch4_anom_domain', 'split': 'unseen_year_2024'}
+[written] /home/mustafa.farhan/lustre/aq_model-z5xz2cq4sae/users/mustafa.farhan/models/ch4_emission_model/outputs/predictions_2024_random_forest_emissions.nc
