@@ -1,0 +1,13 @@
+{
+  "learning_rate": 0.0061361016751918535,
+  "weight_decay": 2.0526138243315658e-06,
+  "mlp_hidden": 128,
+  "dropout": 0.37570419380655823,
+  "mlp_depth": 1,
+  "batch_size": 1024,
+  "cnn_channels": [
+    64,
+    128,
+    256
+  ]
+}

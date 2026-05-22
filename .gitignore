@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints/
+
+# Large model weights (tracked separately via DVC or cloud storage)
+models/*.pt
+models/*.pkl
+models/*.pth
+models/*.h5
+
+# Large data / output files
+outputs/**/*.nc
+outputs/**/*.h5
+outputs/**/*.zarr/
+data/
+training_data/
+*.nc
+*.h5
+
+# Manuscript DOCX outputs (keep source scripts, not binaries)
+farhan_manuscript_v2.docx
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

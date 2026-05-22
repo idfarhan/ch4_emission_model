@@ -1,0 +1,7 @@
+{
+  "learning_rate": 0.003,
+  "mlp_hidden": 1024,
+  "dropout": 0.4,
+  "mlp_depth": 2,
+  "weight_decay": 0.0
+}
